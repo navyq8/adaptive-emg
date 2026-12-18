@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.csv
+*.npz
+dataset/
+myo-dataset/
+.DS_Store

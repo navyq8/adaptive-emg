@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adaptive EMG · Calibration lab</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f2f7fb;--a:#71e4c4;--sub:#a8becc;--rule:#284052}
+body{margin:0;background:#08131e;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1024px;margin:auto;padding:38px 24px}
+header,.row,.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--rule);padding-bottom:16px;margin-bottom:29px}
+small,header,output{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--a)}
+header span+span, .sub{color:var(--sub)}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,5vw,50px);line-height:1.1;letter-spacing:-.045em}
+p{color:var(--sub);margin:12px 0 24px;max-width:68ch}
+h2{font-size:24px;letter-spacing:-.03em}
+.lab{display:grid;grid-template-columns:1fr 1fr;background:#101f2d;border:1px solid var(--rule);border-radius:18px;overflow:hidden}
+.panel{padding:clamp(17px,3vw,32px);min-width:0}
+.visual{display:grid;place-items:center;background:radial-gradient(ellipse,#153d47 0%,#0c1c28 70%);border-right:1px solid var(--rule)}
+svg{width:100%;max-width:366px;display:block}
+.buttons{display:flex;gap:6px;margin:10px 0 20px}
+button{font:inherit;background:#162e40;color:var(--ink);padding:10px;border-radius:9px;border:1px solid #3e596a;cursor:pointer;flex:1}
+button[aria-pressed=true],#fit{color:#092221;background:var(--a);border-color:transparent;font-weight:650}
+button:hover{filter:brightness(1.18)}
+input{display:block;width:100%;margin:6px 0 14px;accent-color:var(--a);cursor:pointer;min-height:24px}
+label,.row{font-size:14px}
+#fit{flex:2}
+#result{font-size:32px;letter-spacing:-.04em}
+#scores{font-variant-numeric:tabular-nums;margin-top:6px}
+#scores div{display:grid;align-items:center;grid-template-columns:72px 1fr 46px;gap:10px;font-size:14px;color:var(--sub);line-height:1.9}
+#scores div:first-child{color:var(--a)}
+i{display:block;background:currentColor;height:5px;border-radius:4px}
+#scores b{text-align:right}
+.note{font-size:14px;margin:15px 0}
+section{margin-top:30px;padding-top:22px;border-top:1px solid var(--rule)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:16px 0}
+.stat{padding:16px 0;border-top:1px solid var(--rule)}
+.stat strong{font-size:clamp(24px,4vw,36px);font-variant-numeric:tabular-nums;display:block;font-weight:520;color:var(--a)}
+@media(max-width:700px){main{padding:20px 14px}.lab,.stats{grid-template-columns:1fr}.visual{border:0;border-bottom:1px solid var(--rule);padding:8px 14px 14px}svg{max-width:260px}.stats{gap:0}.buttons{font-size:14px}button{padding:11px 6px}header{margin-bottom:20px}}
+</style>
+<main>
+<header><span>Adaptive EMG</span><span>01 / Synthetic signal lab</span></header>
+<h1>What changes when the band moves?</h1>
+<p>Rotate the electrodes by three positions to shift the signal. Recalibrate at that position and watch which gesture comes closest.</p>
+<div class="lab">
+<div class="panel visual">
+<svg viewBox="0 0 340 340" role="img" aria-label="Eight simulated muscle signals around the armband. Longer spokes show higher RMS amplitude.">
+<g fill="none" stroke="#32505d" stroke-dasharray="3 5">
+<circle cx="170" cy="170" r="93"/><circle cx="170" cy="170" r="116"/><circle cx="170" cy="170" r="139"/></g>
+<g id="signals"></g>
+<circle cx="170" cy="170" r="70" fill="#0a1b27" stroke="#42606e"/>
+<g text-anchor="middle" fill="#a8becc" font-family="monospace" font-size="11">
+<text x="170" y="148">PREDICTION</text>
+<text id="guess" x="170" y="180" font-family="system-ui" fill="#86efd1" font-size="23" font-weight="600"></text>
+<text id="position" x="170" y="201"></text></g>
+</svg>
+<div class="sub" style="font-size:13px;text-align:center">RMS amplitude by electrode · 240 samples</div>
+</div>
+<div class="panel">
+<small>Simulated gesture</small>
+<div class="buttons" id="gestures"><button>Paper</button><button>Rock</button><button>Scissors</button></div>
+<div class="row"><label for="shift">Electrode rotation</label><output id="angle" for="shift"></output></div>
+<input id="shift" type="range" min="0" max="7" step="1" value="0">
+<div class="row"><label for="gain">Signal gain</label><output id="level" for="gain"></output></div>
+<input id="gain" type="range" min="50" max="200" step="10" value="100">
+<div class="buttons"><button id="fit">Recalibrate</button><button id="reset">Reset</button></div>
+<div class="row"><strong>Distance to each gesture</strong><small class="sub">Lower wins</small></div>
+<div id="scores" aria-live="polite"></div>
+</div></div>
+<p class="note">The classifier compares the relative log RMS of eight channels with three gesture centroids. A shared gain cancels out. Rotation moves the peaks to different channels. Each recalibration fits nine new synthetic trials.</p>
+<section>
+<small>02 / Recorded Myo dataset</small>
+<h2>How much did calibration help?</h2>
+<p class="note">These fixed results come from the Python benchmark on recorded gestures. The simulator above uses invented signals and independent settings.</p>
+<div class="stats">
+<div class="stat">First fitting · 13 wearers<strong>66.15% → 86.67%</strong><span class="sub">Other wearers vs. personal calibration<br>780 test trials</span></div>
+<div class="stat">After refitting · 8 wearers<strong>64.17% → 88.54%</strong><span class="sub">Original vs. fresh calibration<br>480 test trials</span></div>
+</div>
+<p class="note">Each percentage is mean accuracy across wearers. Every trial contains one of three known gestures. The classifier always picks a label, even for an unknown input. It cannot detect rest.</p>
+</section>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const buttons = Array.from(el('gestures').children);
+const names = buttons.map(b => b.textContent);
+const amplitude = [[29,24,8,5,4,5,6,13],[5,6,11,30,25,11,5,4],[9,4,5,6,9,26,27,12]];
+const mean = a => a.reduce((s,x) => s+x,0)/a.length;
+let gesture = 0, offset = 0;
+
+// Fixed seeds keep the nine calibration trials independent of the probe.
+function trial(label,rotation,gain,seed){
+  let state=seed+1009*label;
+  function noise(){
+    state = (Math.imul(1664525,state)+1013904223)>>>0;
+    return state/2147483648-1;
+  }
+  const rms=amplitude[label].map((a,i)=>{
+    const x=Array.from({length:240},()=>gain*a*noise());
+    const dc=mean(x);
+    return Math.sqrt(mean(x.map(v=>(v-dc)**2)));
+  });
+  const values=rms.map((_,i)=>rms[(i+8-rotation)%8]);
+  const logs=values.map(Math.log), center=mean(logs);
+  return {values, features:logs.map(x=>x-center)};
+}
+function fit(rotation){
+  return names.map((_,i)=>{
+    const rows=[19,103,253].map(seed=>trial(i,rotation,1,seed).features);
+    return rows[0].map((_,k)=>mean(rows.map(row=>row[k])));
+  });
+}
+function rank(probe,templates){
+  return templates.map((row,i)=>({label:names[i],d:Math.hypot(...row.map((x,k)=>x-probe[k]))}))
+    .sort((a,b)=>a.d-b.d);
+}
+function render(){
+  const rotation=Number(el('shift').value), gain=Number(el('gain').value)/100;
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===gesture)));
+  el('angle').textContent=rotation+' / 8 · '+(rotation*45)+'°';
+  el('level').textContent=gain.toFixed(1)+'×';
+  el('position').textContent='FIT '+(offset*45)+'°';
+  const probe=trial(gesture,rotation,gain,799);
+  const order=rank(probe.features,fit(offset));
+  el('guess').textContent=order[0].label;
+  el('scores').innerHTML=order.map(({label,d})=>
+    '<div><span>'+label+'</span><i style="width:'+Math.min(100,d*24)+'%"></i><b>'+d.toFixed(3)+'</b></div>').join('');
+  el('signals').innerHTML=probe.values.map((v,i)=>{
+    const angle=i*45, y=92-v*1.66;
+    return '<g transform="rotate('+angle+' 170 170)">'+
+      '<path d="M170 92V31" stroke="#294653" stroke-width="12" stroke-linecap="round"/>'+
+      '<path d="M170 92V'+y+'" stroke="#71e4c4" stroke-width="12" stroke-linecap="round"/>'+
+      '<text transform="rotate('+(-angle)+' 170 14)" x="170" y="18" text-anchor="middle" fill="#c2dbe6" font-family="monospace" font-size="13">'+(i+1)+'</text></g>';
+  }).join('');
+}
+buttons.forEach((b,i)=>b.onclick=()=>{gesture=i;render()});
+el('shift').oninput=el('gain').oninput=render;
+el('fit').onclick=()=>{offset=Number(el('shift').value);render()};
+el('reset').onclick=()=>{gesture=offset=0;el('shift').value=0;el('gain').value=100;render()};
+render();
+</script>
+</html>

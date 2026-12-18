@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 250" width="920" height="250" role="img" aria-labelledby="t desc">
+  <title id="t">Gesture recognition after repositioning the armband</title>
+  <desc id="desc">Of the same 480 test trials, the original profile classified 308 correctly. A fresh calibration classified 425 correctly.</desc>
+  <rect width="920" height="250" rx="14" fill="#0b1929"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="34" y="39" fill="#76e3d2" font-size="13" font-weight="bold" letter-spacing="2">MYO   /   REFIT EXPERIMENT</text>
+    <text x="34" y="77" fill="#f5f9fc" font-size="28" font-weight="bold">117 more correct predictions with fresh calibration</text>
+    <g font-size="17" fill="#dcebf7">
+      <text x="34" y="126">Original profile</text>
+      <text x="34" y="174">Fresh profile</text>
+    </g>
+    <g fill="#243952">
+      <rect x="190" y="109" width="545" height="20" rx="4"/>
+      <rect x="190" y="157" width="545" height="20" rx="4"/>
+    </g>
+    <rect x="190" y="109" width="349.7083" height="20" rx="4" fill="#8aadd7"/>
+    <rect x="190" y="157" width="482.5521" height="20" rx="4" fill="#55dfc6"/>
+    <g font-size="23" font-weight="bold" text-anchor="end">
+      <text x="883" y="127" fill="#c7dffa">64.17%</text>
+      <text x="883" y="175" fill="#76e3d2">88.54%</text>
+    </g>
+    <text x="34" y="220" fill="#b9cbe0" font-size="16">Accuracy on the same 480 held-out trials across 8 wearers. Each bar spans 0 to 100%.</text>
+  </g>
+</svg>
